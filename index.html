@@ -106,8 +106,28 @@ button{font-family:var(--font-ui)}
 .pill-neutro{background:var(--surface-2); color:var(--text-muted)}
 
 /* ---------- banco di lavoro studente ---------- */
-.banco{display:grid; grid-template-columns:300px 1fr; gap:20px; flex:1; min-height:0}
-@media (max-width:860px){ .banco{grid-template-columns:1fr} }
+/* tre colonne su schermi larghi: consegna | codice | output; due colonne su tablet; una sul telefono */
+.banco{
+  display:grid; grid-template-columns:300px minmax(0,1fr); gap:14px 20px; flex:1; min-height:0; align-items:start;
+  grid-template-areas:"brief tabs" "brief editor" "brief output";
+}
+.pannello-brief{grid-area:brief}
+.tab-esercizi{grid-area:tabs}
+.pannello-editor{grid-area:editor}
+.pannello-output{grid-area:output; display:flex; flex-direction:column; gap:14px; min-width:0}
+.barra-editor{min-height:46px}
+@media (max-width:860px){
+  .banco{grid-template-columns:minmax(0,1fr); grid-template-areas:"brief" "tabs" "editor" "output"}
+}
+@media (min-width:1180px){
+  .wrap:has(#schermata-studente-lavoro:not([hidden])){max-width:1780px}
+  .banco{
+    grid-template-columns:minmax(240px,290px) minmax(0,1.55fr) minmax(300px,1fr);
+    grid-template-areas:"brief tabs tabs" "brief editor output";
+  }
+  .banco .riquadro-codice{height:calc(100vh - 270px); min-height:360px}
+  .banco .riquadro-output, .banco .riquadro-output.con-grafici{height:calc(100vh - 270px); min-height:360px; max-height:none}
+}
 .pannello-brief{
   background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px;
   overflow-y:auto; align-self:start; max-height:calc(100vh - 160px); min-width:0;
@@ -355,8 +375,8 @@ details.fallback textarea{
         <h2 id="brief-titolo">Consegna</h2>
         <div class="corpo-brief" id="brief-corpo"></div>
       </div>
+      <div class="tab-esercizi" id="tab-esercizi"></div>
       <div class="pannello-editor">
-        <div class="tab-esercizi" id="tab-esercizi"></div>
         <div class="barra-editor">
           <strong style="font-size:13.5px" id="editor-nomefile">main.py</strong>
           <button class="btn btn-secondario" id="btn-esegui">▶ Esegui</button>
@@ -368,6 +388,9 @@ details.fallback textarea{
             <textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
           </div>
         </div>
+      </div>
+      <div class="pannello-output">
+        <div class="barra-editor"><strong style="font-size:13.5px">Output</strong></div>
         <div class="riquadro-output" id="output"><span class="vuoto">L'output del programma comparirà qui dopo aver premuto Esegui.</span></div>
       </div>
     </div>
