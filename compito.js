@@ -15,7 +15,7 @@
    ============================================================ */
 window.COMPITO = {
 
-  titoloCompito: "Compito di Informatica — Regressione lineare in Python (terza)",
+  titoloCompito: "Compito di Informatica — NumPy, funzioni e regressione (terza)",
 
   // Password della dashboard docente (filtro soft: chi legge i file la vede)
   passwordDocente: "davinci2026",
@@ -33,35 +33,29 @@ window.COMPITO = {
   esercizi: [
 
     {
-      titolo: "Esercizio 1 — NumPy, funzioni e grafico (10 punti)",
+      titolo: "Esercizio 1 — Array NumPy e grafici: la legge di Hooke (10 punti)",
       testoBrief: String.raw`
-Un bar ha registrato per 6 giorni le ore di sole e il numero di gelati venduti (in decine):
+A) (2 punti) Con np.linspace crea l'array allungamento: 10 valori equidistanti da 0.01 a 0.10 (in metri). Stampalo.
 
-ore di sole:     1, 2, 3, 4, 5, 6
-gelati (decine): 6, 7, 10, 11, 14, 15
+B) (3 punti) Con la legge di Hooke F = k * x calcola l'array forza per la prima molla (k = 100 N/m) e l'array forza2 per una seconda molla (k = 60 N/m). Stampa i due array.
 
-A) (2 punti) Crea l'array x con np.arange e l'array y con np.array. Stampali.
+C) (2 punti) Stampa la forza massima e la forza media della prima molla.
 
-B) (3 punti) Scrivi la funzione retta(x, m, q) che restituisce m*x + q. Chiamala con m = 2 e q = 3 sull'array x, salva il risultato in y_prova e stampalo.
-
-C) (2 punti) Calcola con NumPy le differenze tra y e y_prova e la media dei loro quadrati. Stampa il risultato.
-
-D) (3 punti) Con matplotlib disegna i dati come punti e y_prova come linea, con titolo, nomi degli assi e legenda.
+D) (3 punti) Disegna le due molle nello stesso grafico (allungamento sull'asse x, forza sull'asse y): una con i punti, l'altra con una linea tratteggiata. Aggiungi titolo, nomi degli assi con le unità di misura, legenda e griglia.
 `,
       templateCodice: String.raw`
-# Esercizio 1 - NumPy, funzioni e grafico
+# Esercizio 1 - Array NumPy e grafici
 import numpy as np
 import matplotlib.pyplot as plt
 
-# A) Array dei dati
-x = None
-y = None
+# A) Array degli allungamenti
+allungamento = None
 
 
-# B) Funzione retta e chiamata
+# B) Legge di Hooke per le due molle
 
 
-# C) Media dei quadrati delle differenze
+# C) Massimo e media
 
 
 # D) Grafico (termina con plt.show())
@@ -69,25 +63,66 @@ y = None
     },
 
     {
-      titolo: "Esercizio 2 — Regressione: formula e scikit-learn (10 punti)",
+      titolo: "Esercizio 2 — Funzioni e parabola (10 punti)",
       testoBrief: String.raw`
-Usa gli stessi dati dell'esercizio 1 (sono già scritti nel codice).
+Lavora sulla parabola y = a*x**2 + b*x + c.
 
-A) (3 punti) Scrivi la funzione fit(x, y) che calcola e restituisce m e q con le formule dei minimi quadrati:
+A) (2 punti) Scrivi la funzione parabola(x, a, b, c) che restituisce il valore di y.
+
+B) (2 punti) Scrivi la funzione delta(a, b, c) che restituisce b**2 - 4*a*c.
+
+C) (2 punti) Scrivi la funzione vertice(a, b, c) che restituisce le due coordinate del vertice. Per calcolare yv richiama la funzione parabola.
+
+D) (2 punti) Scrivi la funzione quante_intersezioni(a, b, c) che, usando la funzione delta, restituisce 2, 1 o 0: il numero di intersezioni con l'asse x.
+
+E) (2 punti) Prova le funzioni con a = 1, b = -4, c = 3 e stampa i risultati. Poi disegna la parabola per x tra -1 e 5, segnando il vertice con un punto rosso.
+`,
+      templateCodice: String.raw`
+# Esercizio 2 - Funzioni e parabola
+import numpy as np
+import matplotlib.pyplot as plt
+
+# A) Funzione parabola
+
+
+# B) Funzione delta
+
+
+# C) Funzione vertice
+
+
+# D) Funzione quante_intersezioni
+
+
+# E) Prove e grafico
+a = 1
+b = -4
+c = 3
+`,
+    },
+
+    {
+      titolo: "Esercizio 3 — Regressione lineare: le tue funzioni e scikit-learn (10 punti)",
+      testoBrief: String.raw`
+Un bar ha registrato le ore di sole (x) e i gelati venduti, in decine (y). I dati sono già scritti nel codice.
+
+A) (3 punti) Scrivi la funzione fit(x, y) che restituisce m e q con le formule dei minimi quadrati:
 
 m = somma((x - media_x) * (y - media_y)) / somma((x - media_x)**2)
 q = media_y - m * media_x
 
-Chiamala e stampa m e q.
+B) (1 punto) Scrivi la funzione predict(x, m, q) che restituisce i valori previsti.
 
-B) (3 punti) Addestra un modello LinearRegression di scikit-learn (ricorda la forma che deve avere x) e stampa m, q e R2. Coincidono con quelli del punto A?
+C) (2 punti) Scrivi la funzione score(y, y_previsto) che restituisce R2:
 
-C) (2 punti) Usa il modello per prevedere i gelati venduti con 7 ore di sole.
+R2 = 1 - somma((y - y_previsto)**2) / somma((y - media_y)**2)
 
-D) (2 punti) Disegna i dati e la retta di regressione. Scrivi in un commento se la previsione del punto C è affidabile come le altre e perché.
+D) (3 punti) Usa le tue funzioni e poi LinearRegression di scikit-learn (fit, predict, score). Stampa m, q, R2 e la previsione per 7 ore di sole ottenuti nei due modi.
+
+E) (1 punto) Disegna i dati e la retta. Scrivi in un commento se i due modi danno gli stessi risultati.
 `,
       templateCodice: String.raw`
-# Esercizio 2 - Regressione: formula e scikit-learn
+# Esercizio 3 - Regressione: funzioni scritte da te e scikit-learn
 import numpy as np
 import matplotlib.pyplot as plt
 from sklearn.linear_model import LinearRegression
@@ -95,61 +130,19 @@ from sklearn.linear_model import LinearRegression
 x = np.array([1, 2, 3, 4, 5, 6])
 y = np.array([6, 7, 10, 11, 14, 15])
 
-# A) Funzione fit (metodo analitico)
+# A) Funzione fit
 
 
-# B) Modello di scikit-learn
+# B) Funzione predict
 
 
-# C) Previsione per 7 ore di sole
+# C) Funzione score
 
 
-# D) Grafico e commento
-`,
-    },
-
-    {
-      titolo: "Esercizio 3 — Metodo iterativo: q fissa, m variabile (10 punti)",
-      testoBrief: String.raw`
-Stessi dati. Questa volta q è fissata a 4 e cerchiamo solo m, a piccoli passi.
-
-A) (2 punti) Scrivi la funzione errore(m, q, x, y) che restituisce l'errore quadratico medio della retta.
-
-B) (2 punti) Scrivi la funzione pendenza(m, q, x, y) con h = 0.001:
-
-pendenza = (errore(m + h) - errore(m - h)) / (2 * h)
-
-C) (4 punti) Partendo da m = 0, con passo = 0.01, usa un ciclo while per 50 epoche e aggiorna m:
-
-m_nuovo = m - passo * pendenza
-
-Stampa il valore finale di m e il suo errore.
-
-D) (2 punti) Scrivi in un commento la differenza tra questo metodo e quello dell'esercizio 2 (formula).
-`,
-      templateCodice: String.raw`
-# Esercizio 3 - Metodo iterativo
-import numpy as np
-
-x = np.array([1, 2, 3, 4, 5, 6])
-y = np.array([6, 7, 10, 11, 14, 15])
-q = 4
-
-# A) Funzione errore
+# D) Le tue funzioni e scikit-learn a confronto
 
 
-# B) Funzione pendenza
-
-
-# C) Ciclo while
-m = 0
-passo = 0.01
-epoca = 0
-
-
-print("m finale:", m)
-
-# D) Commento
+# E) Grafico e commento
 `,
     },
 
