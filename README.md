@@ -9,7 +9,8 @@ semplice sito statico.
 - Più esercizi per compito, ciascuno con consegna, codice di partenza e output separati.
 - Editor con colori: **commenti in verde**, stringhe, parole chiave e numeri evidenziati.
 - Esegue Python nel browser con due motori a scelta (vedi sotto): uno leggero in
-  Python puro, uno completo con **numpy e pandas**.
+  Python puro, uno completo con **numpy, pandas, matplotlib e scikit-learn**. I **grafici**
+  compaiono sotto l'output, nel file di consegna, nella dashboard e nel PDF.
 - Registra: uscite dalla pagina (con orario e durata), uscite da schermo intero,
   tentativi di copia/taglia/incolla, tentativi di aprire gli strumenti sviluppatore,
   ricariche della pagina.
@@ -41,7 +42,7 @@ Servono questi file/cartelle, tutti nella stessa posizione:
 index.html          (non si modifica mai)
 compito.js          (il compito: l'unico file da cambiare)
 skulpt/             (motore Python leggero)
-pyodide/            (motore con numpy e pandas, circa 21 MB)
+pyodide/            (motore con numpy, pandas, matplotlib e scikit-learn, circa 48 MB)
 ```
 
 Se usi sempre il motore leggero puoi omettere la cartella `pyodide/`.
@@ -74,7 +75,9 @@ di esempio da usare come modello:
 - `elencoClasse`: facoltativo, lista dei nomi (`["Mario Rossi", "Anna Bianchi"]`):
   la dashboard segnala chi non ha ancora consegnato (l'ordine nome/cognome non conta).
 - `motore`: `"skulpt"` oppure `"pyodide"` (vedi sotto).
-- `pacchetti`: solo con `"pyodide"`, librerie da caricare subito, es. `["numpy"]`.
+- `pacchetti`: solo con `"pyodide"`, librerie da caricare subito, es. `["numpy"]` oppure
+  `["numpy", "matplotlib", "scikit-learn"]`. Conviene elencare quelle che servono.
+- `limiteSecondi`: facoltativo, secondi massimi per ogni esecuzione (predefinito 10).
 - `esercizi`: un blocco per esercizio con `titolo`, `testoBrief` (la consegna) e
   `templateCodice` (codice di partenza). I testi si scrivono su più righe tra
   String.raw` e ` (accenti gravi); il codice Python si scrive così com'è.
@@ -91,16 +94,27 @@ del compito che comunichi alla classe.
 | | `skulpt` (predefinito) | `pyodide` |
 |---|---|---|
 | Python | puro, simile al 3.7 | completo (3.14) |
-| numpy / pandas | no | sì |
-| Primo caricamento | immediato | circa 4-10 secondi (circa 20 MB, poi in cache) |
+| numpy / pandas / matplotlib / scikit-learn | no | sì |
+| Grafici | no | sì (compaiono sotto l'output) |
+| Primo caricamento | immediato | circa 10 secondi in locale; scarica 15-45 MB a seconda delle librerie, poi in cache |
 | `input()` | non supportato | non supportato (errore EOF) |
 | Cicli infiniti | interrotti dopo qualche secondo | interrotti dopo 10 secondi (l'ambiente riparte da solo) |
 | Pagina da `file://` | sì | no, serve un indirizzo web |
 
 Con `pyodide` possono servire fino a un paio di minuti se la rete della scuola è lenta e
 tutta la classe scarica insieme la prima volta: fai aprire la pagina a tutti prima di
-iniziare. Le librerie incluse sono numpy e pandas; altre (matplotlib, scipy...) non sono
-nella cartella e darebbero errore all'import.
+iniziare. Le librerie incluse sono numpy, pandas, matplotlib, scikit-learn (con scipy, joblib e le
+loro dipendenze); altre (seaborn, tensorflow...) non sono nella cartella e darebbero
+errore all'import.
+
+**Grafici.** Con matplotlib basta scrivere il codice come sempre: ogni figura chiusa da
+`plt.show()` compare sotto l'output (e le figure rimaste aperte a fine programma compaiono
+comunque), fino a 8 per esecuzione. Le immagini sono salvate nel file di consegna (circa
+15-20 KB l'una), quindi compaiono anche nella dashboard e nel PDF. Non sono interattive.
+
+**iPad e computer lenti.** Con matplotlib e scikit-learn l'ambiente occupa parecchia
+memoria: sui PC va bene, sugli iPad più vecchi Safari potrebbe chiudere la pagina.
+Provalo prima su un iPad della scuola con le sole librerie che servono davvero.
 
 ## Svolgimento in classe
 

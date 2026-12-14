@@ -155,8 +155,10 @@ button{font-family:var(--font-ui)}
   font-family:var(--font-mono); font-size:13px; padding:14px; min-height:120px; max-height:220px;
   overflow:auto; white-space:pre-wrap;
 }
+.riquadro-output.con-grafici{max-height:560px}
 .riquadro-output .riga-errore{color:#E8918C}
 .riquadro-output .vuoto{color:#5B7185; font-style:italic}
+.riquadro-output img.grafico, .output-vista + img.grafico, img.grafico{display:block; max-width:100%; height:auto; background:#fff; border-radius:6px; margin:10px 0 0}
 
 /* ---------- avviso di sorveglianza ---------- */
 .avviso-sorveglianza{
@@ -273,6 +275,7 @@ details.fallback textarea{
   }
   pre.rep-codice{background:#F4F6F9; color:#14202c}
   pre.rep-output{background:#fff; color:#14202c; break-inside:avoid; page-break-inside:avoid; border-left:3px solid #1F4E79}
+  img.rep-grafico{display:block; max-width:70%; height:auto; margin:6px 0 4px; break-inside:avoid; page-break-inside:avoid; border:1px solid #cfd8e3}
   pre.rep-output.rep-errore{color:#8E2B2B; border-left-color:#B23A3A}
   #report-stampa .tok-c{color:#1E7B45; font-style:italic}
   #report-stampa .tok-s{color:#A35A00}
@@ -918,16 +921,26 @@ function corpoWorker(BASE){
         const mod = await import(BASE + "pyodide.mjs");
         py = await mod.loadPyodide({ indexURL: BASE });
         py.setStdin({ stdin: () => undefined });          // input() non supportato
-        if(m.pacchetti.length) await py.loadPackage(m.pacchetti, { messageCallback: () => {}, errorCallback: () => {} });
+        if(m.pacchetti.length){
+          await py.loadPackage(m.pacchetti, { messageCallback: () => {}, errorCallback: () => {} });
+          // importa subito le librerie pesanti, così il primo "Esegui" dello studente non è lento
+          try{ await py.runPythonAsync(m.preimport); }catch(e){}
+        }
         self.postMessage({ id: m.id, ok: true });
       }else if(m.tipo === "run"){
         let out = "";
         py.setStdout({ batched: (s) => { out += s + "\n"; } });
         py.setStderr({ batched: (s) => { out += s + "\n"; } });
         const g = py.globals.get("dict")();
-        let errore = null;
+        const h = py.globals.get("dict")();
+        let errore = null, grafici = false;
         try{
           await py.loadPackagesFromImports(m.codice, { messageCallback: () => {}, errorCallback: () => {} });
+          self.postMessage({ tipo: "caricato", id: m.id });
+          if(/matplotlib|pyplot/.test(m.codice)){
+            await py.runPythonAsync(m.setupGrafici, { globals: h });
+            grafici = true;
+          }
           await py.runPythonAsync(m.codice, { globals: g });
         }catch(e){
           let msg = String((e && e.message) || e);
@@ -935,15 +948,52 @@ function corpoWorker(BASE){
           if(k > 0) msg = "Traceback (most recent call last):\n  " + msg.slice(k);
           errore = msg.trim();
         }
-        g.destroy();
-        self.postMessage({ id: m.id, ok: true, output: out, errore: errore });
+        let immagini = [];
+        if(grafici){
+          try{ h.get("_salva")(); immagini = h.get("_imgs").toJs(); }catch(e){}
+        }
+        g.destroy(); h.destroy();
+        self.postMessage({ id: m.id, ok: true, output: out, errore: errore, immagini: immagini });
       }
     }catch(e){
       self.postMessage({ id: m.id, ok: false, errore: String((e && e.message) || e) });
     }
   };
 }
-let pyWorker = null, pyPronto = null, pyProntoFatto = false, pyId = 0;
+const PY_PREIMPORT = [
+  'import os',
+  'os.environ["MPLBACKEND"] = "Agg"',
+  'try:',
+  '    import matplotlib',
+  '    matplotlib.use("Agg")',
+  '    import matplotlib.pyplot',
+  'except Exception:',
+  '    pass',
+  'try:',
+  '    import sklearn, sklearn.linear_model, sklearn.model_selection, sklearn.metrics, sklearn.preprocessing',
+  'except Exception:',
+  '    pass'
+].join("\n");
+const PY_SETUP_GRAFICI = [
+  'import io, base64',
+  'import matplotlib',
+  'matplotlib.use("Agg")',
+  'import matplotlib.pyplot as _plt',
+  '_imgs = []',
+  'def _salva():',
+  '    for n in _plt.get_fignums():',
+  '        if len(_imgs) >= 8:',
+  '            break',
+  '        f = _plt.figure(n)',
+  '        b = io.BytesIO()',
+  '        f.savefig(b, format="png", dpi=80, bbox_inches="tight")',
+  '        _imgs.append(base64.b64encode(b.getvalue()).decode())',
+  '    _plt.close("all")',
+  '_plt.close("all")',
+  '_plt.show = lambda *a, **k: _salva()'
+].join("\n");
+function limiteEsecMs(){ const n = Number(CONFIG.limiteSecondi); return (n > 0 ? n : 10) * 1000; }
+let pyWorker = null, pyPronto = null, pyProntoFatto = false, pyId = 0, pyCaricato = null;
 const pyPendenti = new Map();
 function terminaWorkerPyodide(motivo){
   if(pyWorker){ pyWorker.terminate(); pyWorker = null; }
@@ -966,11 +1016,12 @@ function avviaWorkerPyodide(){
   const blob = new Blob(["(" + corpoWorker.toString() + ")(" + JSON.stringify(base) + ");"], { type: "text/javascript" });
   pyWorker = new Worker(URL.createObjectURL(blob), { type: "module" });
   pyWorker.onmessage = (ev) => {
+    if(ev.data.tipo === "caricato"){ if(pyCaricato) pyCaricato(); return; }
     const res = pyPendenti.get(ev.data.id);
     if(res){ pyPendenti.delete(ev.data.id); res(ev.data); }
   };
   pyWorker.onerror = () => terminaWorkerPyodide("Impossibile caricare l'ambiente Python (mancano i file nella cartella pyodide/?)");
-  const p = chiamaWorker({ tipo: "init", pacchetti: CONFIG.pacchetti || [] }).then((m) => {
+  const p = chiamaWorker({ tipo: "init", pacchetti: CONFIG.pacchetti || [], preimport: PY_PREIMPORT }).then((m) => {
     if(!m.ok) throw new Error(m.errore || "avvio non riuscito");
     pyProntoFatto = true;
   });
@@ -980,16 +1031,19 @@ function avviaWorkerPyodide(){
 }
 async function eseguiPyodide(codice, limiteMs){
   await avviaWorkerPyodide();
-  const limite = limiteMs || 10000;
+  const limite = limiteEsecMs();
   let scaduto = false;
-  const timer = setTimeout(() => { scaduto = true; terminaWorkerPyodide("Esecuzione interrotta"); }, limite);
-  const m = await chiamaWorker({ tipo: "run", codice });
-  clearTimeout(timer);
+  const scadi = () => { scaduto = true; terminaWorkerPyodide("Esecuzione interrotta"); };
+  // il tempo per caricare le librerie importate non conta: il limite parte a caricamento finito
+  let timer = setTimeout(scadi, Math.max(limite, 90000));
+  pyCaricato = () => { clearTimeout(timer); timer = setTimeout(scadi, limite); };
+  const m = await chiamaWorker({ tipo: "run", codice, setupGrafici: PY_SETUP_GRAFICI });
+  clearTimeout(timer); pyCaricato = null;
   if(scaduto)
     return { output: "Esecuzione interrotta: il programma ha impiegato più di " + Math.round(limite / 1000) + " secondi (ciclo infinito?).", errore: true };
   if(!m.ok) return { output: tagliaOutput(m.errore || "errore"), errore: true };
   const out = m.output || "";
-  return { output: tagliaOutput(m.errore ? out + aCapoSeServe(out) + m.errore : out), errore: !!m.errore };
+  return { output: tagliaOutput(m.errore ? out + aCapoSeServe(out) + m.errore : out), errore: !!m.errore, immagini: m.immagini || [] };
 }
 
 /* --- interfaccia comune --- */
@@ -997,13 +1051,21 @@ function eseguiPython(codice, limiteMs){ return USA_PYODIDE ? eseguiPyodide(codi
 function ambientePronto(){ return USA_PYODIDE ? pyProntoFatto : skulptCaricato; }
 function preparaAmbiente(){ (USA_PYODIDE ? avviaWorkerPyodide() : caricaSkulpt()).catch(() => {}); }
 
-function scriviOutput(testo, errore){
+function scriviOutput(testo, errore, immagini){
   const el = $("output");
   el.innerHTML = "";
+  el.classList.toggle("con-grafici", !!(immagini && immagini.length));
   const span = document.createElement("span");
   if(errore) span.className = "riga-errore";
-  span.textContent = testo || "(nessun output)";
+  span.textContent = testo || (immagini && immagini.length ? "" : "(nessun output)");
   el.appendChild(span);
+  (immagini || []).forEach((b64, i) => {
+    const im = document.createElement("img");
+    im.className = "grafico";
+    im.alt = "Grafico " + (i + 1);
+    im.src = "data:image/png;base64," + b64;
+    el.appendChild(im);
+  });
 }
 $("btn-esegui").addEventListener("click", async () => {
   const btn = $("btn-esegui");
@@ -1011,8 +1073,8 @@ $("btn-esegui").addEventListener("click", async () => {
   const testoOriginale = btn.textContent;
   btn.textContent = ambientePronto() ? "Esecuzione…" : "Caricamento ambiente…";
   try{
-    const r = await eseguiPython(editorEl.value, 10000);
-    scriviOutput(r.output, r.errore);
+    const r = await eseguiPython(editorEl.value, limiteEsecMs());
+    scriviOutput(r.output, r.errore, r.immagini);
   }catch(e){
     scriviOutput("Impossibile avviare l'ambiente Python: " + ((e && e.message) || e), true);
   }
@@ -1047,8 +1109,8 @@ $("btn-conferma-consegna").addEventListener("click", async () => {
   const output = [];
   for(const cod of codiceEsercizi){
     try{
-      const r = await eseguiPython(cod, 6000);
-      output.push({ output: r.output, errore: !!r.errore });
+      const r = await eseguiPython(cod, limiteEsecMs());
+      output.push({ output: r.output, errore: !!r.errore, immagini: r.immagini || [] });
     }catch(e){
       output.push({ output: "", errore: true, nonDisponibile: true });
     }
@@ -1284,6 +1346,13 @@ function apriDettaglio(c){
       po.textContent = o.nonDisponibile ? "(output non disponibile)" : (o.output || "(nessun output)");
       cont.appendChild(et);
       cont.appendChild(po);
+      (o.immagini || []).forEach((b64, k) => {
+        const im = document.createElement("img");
+        im.className = "grafico";
+        im.alt = "Grafico " + (k + 1);
+        im.src = "data:image/png;base64," + b64;
+        cont.appendChild(im);
+      });
     }
   });
   const log = $("dett-log");
@@ -1352,7 +1421,9 @@ function costruisciReport(){
       else testoOut = escapeHtml(o.output) || "(nessun output)";
       h += '<div class="rep-esercizio"><h3>' + escapeHtml(titolo) + '</h3>' +
         '<div class="rep-eti">Codice</div><pre class="rep-codice">' + (cod ? evidenziaPython(cod) : "(nessun codice)") + '</pre>' +
-        '<div class="rep-eti">Output</div><pre class="rep-output' + (o && o.errore ? ' rep-errore' : '') + '">' + testoOut + '</pre></div>';
+        '<div class="rep-eti">Output</div><pre class="rep-output' + (o && o.errore ? ' rep-errore' : '') + '">' + testoOut + '</pre>' +
+        ((o && o.immagini) ? o.immagini.map((b64) => '<img class="rep-grafico" src="data:image/png;base64,' + b64 + '" alt="Grafico">').join("") : "") +
+        '</div>';
     });
     const evs = (d.eventi || []).filter((ev) => ev.tipo !== "inizio");
     h += '<div class="rep-eti">Registro eventi</div><div class="rep-eventi">' +
