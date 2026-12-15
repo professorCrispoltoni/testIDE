@@ -37,7 +37,7 @@ window.COMPITO = {
       testoBrief: String.raw`
 A) (2 punti) Con np.linspace crea l'array allungamento: 10 valori equidistanti da 0.01 a 0.10 (in metri). Stampalo.
 
-B) (3 punti) Con la legge di Hooke F = k * x calcola l'array forza per la prima molla (k = 100 N/m) e l'array forza2 per una seconda molla (k = 60 N/m). Stampa i due array.
+B) (3 punti) Con la legge di Hooke F = k · x calcola l'array forza per la prima molla (k = 100 N/m) e l'array forza2 per una seconda molla (k = 60 N/m). Stampa i due array.
 
 C) (2 punti) Stampa la forza massima e la forza media della prima molla.
 
@@ -65,11 +65,11 @@ allungamento = None
     {
       titolo: "Esercizio 2 — Funzioni e parabola (10 punti)",
       testoBrief: String.raw`
-Lavora sulla parabola y = a*x**2 + b*x + c.
+Lavora sulla parabola y = ax² + bx + c.
 
 A) (2 punti) Scrivi la funzione parabola(x, a, b, c) che restituisce il valore di y.
 
-B) (2 punti) Scrivi la funzione delta(a, b, c) che restituisce b**2 - 4*a*c.
+B) (2 punti) Scrivi la funzione delta(a, b, c) che restituisce Δ = b² − 4ac.
 
 C) (2 punti) Scrivi la funzione vertice(a, b, c) che restituisce le due coordinate del vertice. Per calcolare yv richiama la funzione parabola.
 
@@ -108,16 +108,20 @@ Un bar ha registrato le ore di sole (x) e i gelati venduti, in decine (y). I dat
 
 A) (3 punti) Scrivi la funzione fit(x, y) che restituisce m e q con le formule dei minimi quadrati:
 
-m = somma((x - media_x) * (y - media_y)) / somma((x - media_x)**2)
-q = media_y - m * media_x
+m = Σ (xᵢ − x̄)(yᵢ − ȳ) / Σ (xᵢ − x̄)²
+q = ȳ − m · x̄
+
+(x̄ e ȳ sono le medie di x e di y; Σ indica la somma su tutti i punti)
 
 B) (1 punto) Scrivi la funzione predict(x, m, q) che restituisce i valori previsti.
 
 C) (2 punti) Scrivi la funzione score(y, y_previsto) che restituisce R2:
 
-R2 = 1 - somma((y - y_previsto)**2) / somma((y - media_y)**2)
+R² = 1 − Σ (yᵢ − ŷᵢ)² / Σ (yᵢ − ȳ)²
 
-D) (3 punti) Usa le tue funzioni e poi LinearRegression di scikit-learn (fit, predict, score). Stampa m, q, R2 e la previsione per 7 ore di sole ottenuti nei due modi.
+(ŷᵢ sono i valori previsti)
+
+D) (3 punti) Usa le tue funzioni e poi LinearRegression di scikit-learn (fit, predict, score). Stampa m, q, R² e la previsione per 7 ore di sole ottenuti nei due modi.
 
 E) (1 punto) Disegna i dati e la retta. Scrivi in un commento se i due modi danno gli stessi risultati.
 `,
