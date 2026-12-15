@@ -50,7 +50,7 @@ B) (2 punti) Nome e anno di nascita degli attori di nazionalità Americana nati 
 
 C) (3 punti) Titolo, regista e durata dei film diretti da S. Spielberg oppure da R. Scott con durata superiore a 120 minuti.
 
-D) (3 punti) Per ogni genere, il numero di film e la durata media. Mostra solo i generi con almeno 3 film.
+D) (3 punti) Per ogni genere, il numero di film e la durata media.
 `,
       templateCodice: String.raw`
 -- Esercizio 1 - Interrogazioni semplici su Cinema
@@ -77,7 +77,7 @@ Usa ancora il database Cinema.
 
 A) (3 punti) Titolo del film, nome della sala, città e data di proiezione per tutte le proiezioni nelle sale di Pisa.
 
-B) (3 punti) Per ogni film proiettato, il titolo e l'incasso totale, dal maggiore al minore. Mostra solo i primi 5.
+B) (3 punti) Per ogni film di genere Fantascienza che è stato proiettato, il titolo e l'incasso totale, dal maggiore al minore.
 
 C) (4 punti) Nome degli attori che hanno recitato in almeno un film di fantascienza, senza ripetizioni, con accanto il numero di film di fantascienza in cui hanno recitato.
 `,
@@ -96,16 +96,16 @@ C) (4 punti) Nome degli attori che hanno recitato in almeno un film di fantascie
     },
 
     {
-      titolo: "Esercizio 3 — Officina: join e dati mancanti (10 punti)",
+      titolo: "Esercizio 3 — Officina: join e raggruppamenti (10 punti)",
       database: "officina",
       testoBrief: String.raw`
 Ora usa il database Officina.
 
 A) (3 punti) Targa, marca e modello di ogni auto, con nome e cognome del proprietario.
 
-B) (3 punti) Targa delle auto prese in carico ma non ancora consegnate (data di consegna effettiva mancante), con il nome dell'officina e la data prevista di consegna.
+B) (3 punti) Per ogni riparazione: targa dell'auto, descrizione, data e nome e cognome del meccanico che l'ha eseguita, in ordine di data.
 
-C) (4 punti) Per ogni meccanico, nome, cognome e numero di riparazioni effettuate con la durata totale in minuti. Includi anche i meccanici senza riparazioni.
+C) (4 punti) Per ogni meccanico che ha effettuato riparazioni, nome, cognome, numero di riparazioni e durata totale in minuti.
 `,
       templateCodice: String.raw`
 -- Esercizio 3 - Officina
