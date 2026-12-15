@@ -26,9 +26,9 @@ window.COMPITO = {
   // Facoltativo: i nomi della classe (la dashboard indica chi non ha consegnato).
   elencoClasse: [],
 
-  // Servono NumPy, Matplotlib e scikit-learn: motore "pyodide".
+  // Servono NumPy e Matplotlib: motore "pyodide".
   motore: "pyodide",
-  pacchetti: ["numpy", "matplotlib", "scikit-learn"],
+  pacchetti: ["numpy", "matplotlib"],
 
   esercizi: [
 
@@ -41,7 +41,7 @@ B) (3 punti) Con la legge di Hooke F = k · x calcola l'array forza per la prima
 
 C) (2 punti) Stampa la forza massima e la forza media della prima molla.
 
-D) (3 punti) Disegna le due molle nello stesso grafico (allungamento sull'asse x, forza sull'asse y): una con i punti, l'altra con una linea tratteggiata. Aggiungi titolo, nomi degli assi con le unità di misura, legenda e griglia.
+D) (3 punti) Disegna le due molle nello stesso grafico (allungamento sull'asse x, forza sull'asse y): una con i punti, l'altra con una linea tratteggiata. Aggiungi titolo, nomi degli assi con le unità di misura e griglia.
 `,
       templateCodice: String.raw`
 # Esercizio 1 - Array NumPy e grafici
@@ -71,7 +71,10 @@ A) (2 punti) Scrivi la funzione parabola(x, a, b, c) che restituisce il valore d
 
 B) (2 punti) Scrivi la funzione delta(a, b, c) che restituisce Δ = b² − 4ac.
 
-C) (2 punti) Scrivi la funzione vertice(a, b, c) che restituisce le due coordinate del vertice. Per calcolare yv richiama la funzione parabola.
+C) (2 punti) Scrivi la funzione vertice(a, b, c) che restituisce le due coordinate del vertice:
+
+xv = −b / (2a)
+yv = valore della parabola in xv (richiama la funzione parabola)
 
 D) (2 punti) Scrivi la funzione quante_intersezioni(a, b, c) che, usando la funzione delta, restituisce 2, 1 o 0: il numero di intersezioni con l'asse x.
 
@@ -102,7 +105,7 @@ c = 3
     },
 
     {
-      titolo: "Esercizio 3 — Regressione lineare: le tue funzioni e scikit-learn (10 punti)",
+      titolo: "Esercizio 3 — Regressione lineare: fit, predict e score (10 punti)",
       testoBrief: String.raw`
 Un bar ha registrato le ore di sole (x) e i gelati venduti, in decine (y). I dati sono già scritti nel codice.
 
@@ -115,21 +118,20 @@ q = ȳ − m · x̄
 
 B) (1 punto) Scrivi la funzione predict(x, m, q) che restituisce i valori previsti.
 
-C) (2 punti) Scrivi la funzione score(y, y_previsto) che restituisce R2:
+C) (2 punti) Scrivi la funzione score(y, y_previsto) che restituisce R²:
 
 R² = 1 − Σ (yᵢ − ŷᵢ)² / Σ (yᵢ − ȳ)²
 
 (ŷᵢ sono i valori previsti)
 
-D) (3 punti) Usa le tue funzioni e poi LinearRegression di scikit-learn (fit, predict, score). Stampa m, q, R² e la previsione per 7 ore di sole ottenuti nei due modi.
+D) (3 punti) Usa le tue funzioni sui dati: calcola m e q con fit, i valori previsti con predict e R² con score. Stampa m, q, R² e la previsione per 7 ore di sole.
 
-E) (1 punto) Disegna i dati e la retta. Scrivi in un commento se i due modi danno gli stessi risultati.
+E) (1 punto) Disegna i dati come punti e la retta di regressione. Scrivi in un commento se la previsione per 7 ore è affidabile come le altre e perché.
 `,
       templateCodice: String.raw`
-# Esercizio 3 - Regressione: funzioni scritte da te e scikit-learn
+# Esercizio 3 - Regressione: fit, predict e score
 import numpy as np
 import matplotlib.pyplot as plt
-from sklearn.linear_model import LinearRegression
 
 x = np.array([1, 2, 3, 4, 5, 6])
 y = np.array([6, 7, 10, 11, 14, 15])
@@ -143,7 +145,7 @@ y = np.array([6, 7, 10, 11, 14, 15])
 # C) Funzione score
 
 
-# D) Le tue funzioni e scikit-learn a confronto
+# D) Uso delle funzioni e stampa dei risultati
 
 
 # E) Grafico e commento
